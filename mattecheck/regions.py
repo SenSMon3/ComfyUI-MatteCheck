@@ -19,3 +19,20 @@ class Box:
     @property
     def area(self):
         return (self.right - self.left) * (self.bottom - self.top)
+
+    def union(self, other: Box) -> Box:
+        return Box(
+            min(self.left, other.left),
+            min(self.top, other.top),
+            max(self.right, other.right),
+            max(self.bottom, other.bottom),
+        )
+
+
+@dataclass(frozen=True)
+class Region:
+    pixels: int
+    box: Box
+
+    def merge(self, other: Region):
+        return Region(self.pixels + other.pixels, self.box.union(other.box))
