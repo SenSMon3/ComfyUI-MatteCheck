@@ -1,6 +1,6 @@
 import pytest
 from mattecheck import Box
-from mattecheck.regions import Region
+from mattecheck.regions import Region, Regions
 
 
 def test_bounds():
@@ -13,3 +13,11 @@ def test_area():
     x = Region(2, Box(1, 2, 3, 3))
     y = Region(1, Box(5, 3, 6, 4))
     assert x.merge(y) == Region(3, Box(1, 2, 6, 4))
+
+
+def test_order():
+    r = Regions()
+    r.append(1, 3, 8)
+    assert r.groups() == [Region(5, Box(3, 1, 8, 2))]
+    with pytest.raises(ValueError):
+        r.append(1, 7, 10)
