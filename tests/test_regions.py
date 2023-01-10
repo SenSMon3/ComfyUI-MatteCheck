@@ -30,3 +30,11 @@ def test_union_is_idempotent():
     r._join(0, 1)
     r._join(1, 0)
     assert r.groups()[0].pixels == 3
+
+
+def test_bridge():
+    r = Regions()
+    r.append(0, 0, 3)
+    r.append(0, 6, 9)
+    r.append(1, 1, 8)
+    assert r.groups() == [Region(13, Box(0, 0, 9, 2))]

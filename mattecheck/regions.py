@@ -46,15 +46,28 @@ class Regions:
         self._tail = -1
         self._areas = []
         self._parent = []
+        self._prev, self._row, self._cursor = [], [], 0
 
     def append(self, y: int, left: int, right: int):
         if y < self._last_y or (y == self._last_y and left < self._tail):
             raise ValueError("spans must be ordered and disjoint")
         box = Box(left, y, right, y + 1)
+        if self._last_y != y:
+            self._prev = self._row if self._last_y == y - 1 else []
+            self._row = []
+            self._cursor = 0
         self._last_y, self._tail = y, right
         i = len(self._areas)
         self._areas.append(Region(right - left, box))
         self._parent.append(i)
+        self._row.append((left, right, i))
+        pad = 0
+        while self._cursor < len(self._prev) and self._prev[self._cursor][1] + pad <= left:
+            self._cursor += 1
+        j = self._cursor
+        while j < len(self._prev) and self._prev[j][0] < right + pad:
+            self._join(i, self._prev[j][2])
+            j += 1
 
     def _find(self, x):
         while x != self._parent[x]:
