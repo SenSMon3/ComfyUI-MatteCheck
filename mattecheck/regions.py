@@ -45,6 +45,7 @@ class Regions:
         self._last_y = -1
         self._tail = -1
         self._areas = []
+        self._parent = []
 
     def append(self, y: int, left: int, right: int):
         if y < self._last_y or (y == self._last_y and left < self._tail):
@@ -53,6 +54,22 @@ class Regions:
         self._last_y, self._tail = y, right
         i = len(self._areas)
         self._areas.append(Region(right - left, box))
+        self._parent.append(i)
+
+    def _find(self, x):
+        while x != self._parent[x]:
+            self._parent[x] = self._parent[self._parent[x]]
+            x = self._parent[x]
+        return x
+
+    def _join(self, a, b):
+        a, b = self._find(a), self._find(b)
+        if a == b:
+            return
+        if self._areas[a].pixels < self._areas[b].pixels:
+            a, b = b, a
+        self._parent[b] = a
+        self._areas[a] = self._areas[a].merge(self._areas[b])
 
     def groups(self):
-        return self._areas.copy()
+        return [v for i, v in enumerate(self._areas) if i == self._parent[i]]

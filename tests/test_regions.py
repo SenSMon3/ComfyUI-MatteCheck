@@ -21,3 +21,12 @@ def test_order():
     assert r.groups() == [Region(5, Box(3, 1, 8, 2))]
     with pytest.raises(ValueError):
         r.append(1, 7, 10)
+
+
+def test_union_is_idempotent():
+    r = Regions()
+    r.append(0, 0, 2)
+    r.append(0, 3, 4)
+    r._join(0, 1)
+    r._join(1, 0)
+    assert r.groups()[0].pixels == 3
