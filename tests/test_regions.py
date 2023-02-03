@@ -38,3 +38,10 @@ def test_bridge():
     r.append(0, 6, 9)
     r.append(1, 1, 8)
     assert r.groups() == [Region(13, Box(0, 0, 9, 2))]
+
+
+def test_hole():
+    r = Regions()
+    for item in [(0, 0, 7), (1, 0, 1), (1, 6, 7), (2, 0, 7), (4, 3, 5)]:
+        r.append(*item)
+    assert sorted(g.pixels for g in r.groups()) == [2, 16]
