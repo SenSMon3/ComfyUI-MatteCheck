@@ -45,3 +45,11 @@ def test_hole():
     for item in [(0, 0, 7), (1, 0, 1), (1, 6, 7), (2, 0, 7), (4, 3, 5)]:
         r.append(*item)
     assert sorted(g.pixels for g in r.groups()) == [2, 16]
+
+
+def test_corners():
+    for diagonal, count in [(True, 1), (False, 2)]:
+        r = Regions(diagonal=diagonal)
+        r.append(0, 0, 2)
+        r.append(1, 2, 3)
+        assert len(r.groups()) == count

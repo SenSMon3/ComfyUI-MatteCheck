@@ -41,12 +41,15 @@ class Region:
 class Regions:
     def __init__(
         self,
+        *,
+        diagonal=True,
     ):
         self._last_y = -1
         self._tail = -1
         self._areas = []
         self._parent = []
         self._prev, self._row, self._cursor = [], [], 0
+        self._diagonal = int(diagonal)
 
     def append(self, y: int, left: int, right: int):
         if y < self._last_y or (y == self._last_y and left < self._tail):
@@ -61,7 +64,7 @@ class Regions:
         self._areas.append(Region(right - left, box))
         self._parent.append(i)
         self._row.append((left, right, i))
-        pad = 0
+        pad = self._diagonal
         while self._cursor < len(self._prev) and self._prev[self._cursor][1] + pad <= left:
             self._cursor += 1
         j = self._cursor
