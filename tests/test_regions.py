@@ -53,3 +53,10 @@ def test_corners():
         r.append(0, 0, 2)
         r.append(1, 2, 3)
         assert len(r.groups()) == count
+
+
+def test_ordering():
+    r = Regions()
+    for item in [(0, 0, 1), (0, 8, 9), (4, 3, 5)]:
+        r.append(*item)
+    assert [v.box.left for v in r.groups()] == [3, 0, 8]

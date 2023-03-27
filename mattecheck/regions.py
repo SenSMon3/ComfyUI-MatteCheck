@@ -88,4 +88,7 @@ class Regions:
         self._areas[a] = self._areas[a].merge(self._areas[b])
 
     def groups(self):
-        return [v for i, v in enumerate(self._areas) if i == self._parent[i]]
+        roots = [v for i, v in enumerate(self._areas) if i == self._parent[i]]
+        return sorted(
+            roots, key=lambda r: (-r.pixels, r.box.top, r.box.left, r.box.bottom, r.box.right)
+        )
