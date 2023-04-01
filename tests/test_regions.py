@@ -60,3 +60,10 @@ def test_ordering():
     for item in [(0, 0, 1), (0, 8, 9), (4, 3, 5)]:
         r.append(*item)
     assert [v.box.left for v in r.groups()] == [3, 0, 8]
+
+
+def test_limit():
+    r = Regions(max_runs=1)
+    r.append(0, 0, 3)
+    r.append(0, 7, 9)
+    assert r.truncated and r.groups() is None

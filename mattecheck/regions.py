@@ -43,6 +43,7 @@ class Regions:
         self,
         *,
         diagonal=True,
+        max_runs=50000,
     ):
         self._last_y = -1
         self._tail = -1
@@ -50,11 +51,16 @@ class Regions:
         self._parent = []
         self._prev, self._row, self._cursor = [], [], 0
         self._diagonal = int(diagonal)
+        self.max_runs = max_runs
+        self.truncated = False
 
     def append(self, y: int, left: int, right: int):
         if y < self._last_y or (y == self._last_y and left < self._tail):
             raise ValueError("spans must be ordered and disjoint")
         box = Box(left, y, right, y + 1)
+        if len(self._areas) >= self.max_runs:
+            self.truncated = True
+            return
         if self._last_y != y:
             self._prev = self._row if self._last_y == y - 1 else []
             self._row = []
@@ -88,6 +94,8 @@ class Regions:
         self._areas[a] = self._areas[a].merge(self._areas[b])
 
     def groups(self):
+        if self.truncated:
+            return None
         roots = [v for i, v in enumerate(self._areas) if i == self._parent[i]]
         return sorted(
             roots, key=lambda r: (-r.pixels, r.box.top, r.box.left, r.box.bottom, r.box.right)
