@@ -67,3 +67,10 @@ def test_limit():
     r.append(0, 0, 3)
     r.append(0, 7, 9)
     assert r.truncated and r.groups() is None
+
+
+def test_touching():
+    r = Regions()
+    r.append(1, 0, 3)
+    r.append(1, 3, 5)
+    assert r.groups() == [Region(5, Box(0, 1, 5, 2))]

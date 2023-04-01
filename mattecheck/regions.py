@@ -70,6 +70,8 @@ class Regions:
         self._areas.append(Region(right - left, box))
         self._parent.append(i)
         self._row.append((left, right, i))
+        if len(self._row) > 1 and self._row[-2][1] == left:
+            self._join(i, self._row[-2][2])
         pad = self._diagonal
         while self._cursor < len(self._prev) and self._prev[self._cursor][1] + pad <= left:
             self._cursor += 1
