@@ -102,3 +102,18 @@ class Regions:
         return sorted(
             roots, key=lambda r: (-r.pixels, r.box.top, r.box.left, r.box.bottom, r.box.right)
         )
+
+    def consume(self, mask, y0=0):
+        import numpy as np
+
+        if self.truncated:
+            return
+        data = np.asarray(mask, dtype=np.int8)
+        if data.ndim != 2:
+            raise ValueError("expected a 2D binary mask")
+        for y, line in enumerate(data, y0):
+            edges = np.flatnonzero(np.diff(line, prepend=0, append=0))
+            for start, end in edges.reshape(-1, 2).tolist():
+                self.append(y, start, end)
+                if self.truncated:
+                    return

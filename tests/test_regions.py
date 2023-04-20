@@ -74,3 +74,10 @@ def test_touching():
     r.append(1, 0, 3)
     r.append(1, 3, 5)
     assert r.groups() == [Region(5, Box(0, 1, 5, 2))]
+
+
+def test_tiles():
+    r = Regions()
+    r.consume([[1, 0, 1], [1, 0, 1]], 6)
+    r.consume([[1, 1, 1]], 8)
+    assert r.groups() == [Region(7, Box(0, 6, 3, 9))]
