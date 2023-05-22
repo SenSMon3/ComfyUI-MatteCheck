@@ -81,3 +81,32 @@ def test_tiles():
     r.consume([[1, 0, 1], [1, 0, 1]], 6)
     r.consume([[1, 1, 1]], 8)
     assert r.groups() == [Region(7, Box(0, 6, 3, 9))]
+
+
+@pytest.mark.parametrize("diagonal", [False, True])
+def test_flood(diagonal):
+    import numpy as np
+
+    rng = np.random.default_rng(81)
+    for _ in range(100):
+        data = rng.random((9, 13)) < rng.random()
+        remaining = set(zip(*np.nonzero(data)))
+        truth = []
+        while remaining:
+            stack = [remaining.pop()]
+            count = 0
+            while stack:
+                row, col = stack.pop()
+                count += 1
+                for dy in (-1, 0, 1):
+                    for dx in (-1, 0, 1):
+                        if not diagonal and dx and dy:
+                            continue
+                        other = (row + dy, col + dx)
+                        if other in remaining:
+                            remaining.remove(other)
+                            stack.append(other)
+            truth.append(count)
+        r = Regions(diagonal=diagonal)
+        r.consume(data)
+        assert sorted(v.pixels for v in r.groups()) == sorted(truth)
