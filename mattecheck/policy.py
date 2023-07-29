@@ -28,3 +28,23 @@ class Policy:
             raise ValueError("cutoff must be positive and guard must be 0..128 pixels")
         if self.metric != "rgb":
             raise ValueError("unknown color metric")
+
+
+@dataclass(frozen=True)
+class Counts:
+    inside: int
+    outside: int
+    changed: int
+    leaked: int
+
+    def __post_init__(self):
+        if not 0 <= self.changed <= self.inside or not 0 <= self.leaked <= self.outside:
+            raise ValueError("pixel counts disagree")
+
+    @property
+    def leak_percent(self):
+        return self.leaked * 100 / self.outside if self.outside else None
+
+    @property
+    def edit_percent(self):
+        return self.changed * 100 / self.inside if self.inside else None
