@@ -48,3 +48,14 @@ class Counts:
     @property
     def edit_percent(self):
         return self.changed * 100 / self.inside if self.inside else None
+
+    def reasons(
+        self,
+        policy: Policy,
+    ):
+        problems = []
+        if not self.inside:
+            problems.append("empty edit mask")
+        if not self.outside:
+            problems.append("no protected pixels")
+        return problems

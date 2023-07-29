@@ -25,3 +25,8 @@ def test_denominators():
     assert c.edit_percent == 50 and c.leak_percent == 2.5
     with pytest.raises(ValueError):
         Counts(10, 0, 1, 1)
+
+
+def test_no_evidence():
+    assert "empty edit mask" in Counts(0, 8, 0, 0).reasons(Policy())
+    assert "no protected pixels" in Counts(4, 0, 4, 0).reasons(Policy())
