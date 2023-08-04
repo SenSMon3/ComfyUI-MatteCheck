@@ -56,6 +56,10 @@ class Counts:
         problems = []
         if not self.inside:
             problems.append("empty edit mask")
+        elif self.edit_percent < policy.required_percent:
+            problems.append("too little changed inside")
         if not self.outside:
             problems.append("no protected pixels")
+        elif self.leak_percent > policy.allowed_percent:
+            problems.append("outside budget exceeded")
         return problems

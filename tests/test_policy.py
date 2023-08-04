@@ -30,3 +30,9 @@ def test_denominators():
 def test_no_evidence():
     assert "empty edit mask" in Counts(0, 8, 0, 0).reasons(Policy())
     assert "no protected pixels" in Counts(4, 0, 4, 0).reasons(Policy())
+
+
+def test_noop():
+    assert Counts(2, 80, 0, 0).reasons(Policy()) == ["too little changed inside"]
+    assert not Counts(2, 80, 0, 0).reasons(Policy(required_percent=0))
+    assert not Counts(10, 80, 1, 2).reasons(Policy(allowed_percent=2.5, required_percent=10))
