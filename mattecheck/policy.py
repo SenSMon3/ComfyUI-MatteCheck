@@ -12,6 +12,7 @@ class Policy:
     allowed_percent: float = 0
     required_percent: float = 1
     metric: str = "rgb"
+    max_blob: int | None = None
 
     def __post_init__(self):
         bounds = {
@@ -28,6 +29,8 @@ class Policy:
             raise ValueError("cutoff must be positive and guard must be 0..128 pixels")
         if self.metric != "rgb":
             raise ValueError("unknown color metric")
+        if self.max_blob is not None and (type(self.max_blob) is not int or self.max_blob < 0):
+            raise ValueError("max_blob must be a nonnegative integer")
 
 
 @dataclass(frozen=True)
@@ -52,6 +55,7 @@ class Counts:
     def reasons(
         self,
         policy: Policy,
+        largest: int | None = None,
     ):
         problems = []
         if not self.inside:
@@ -62,4 +66,9 @@ class Counts:
             problems.append("no protected pixels")
         elif self.leak_percent > policy.allowed_percent:
             problems.append("outside budget exceeded")
+        if policy.max_blob is not None:
+            if largest is None:
+                problems.append("component limit reached")
+            elif largest > policy.max_blob:
+                problems.append("connected spill too large")
         return problems

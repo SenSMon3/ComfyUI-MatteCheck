@@ -36,3 +36,11 @@ def test_noop():
     assert Counts(2, 80, 0, 0).reasons(Policy()) == ["too little changed inside"]
     assert not Counts(2, 80, 0, 0).reasons(Policy(required_percent=0))
     assert not Counts(10, 80, 1, 2).reasons(Policy(allowed_percent=2.5, required_percent=10))
+
+
+def test_blob_limit():
+    c = Counts(10, 10000, 1, 40)
+    p = Policy(max_blob=16, allowed_percent=1)
+    assert not c.reasons(p, largest=16)
+    assert c.reasons(p, largest=40) == ["connected spill too large"]
+    assert c.reasons(p, largest=None) == ["component limit reached"]
