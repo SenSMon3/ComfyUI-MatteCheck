@@ -44,3 +44,13 @@ def test_blob_limit():
     assert not c.reasons(p, largest=16)
     assert c.reasons(p, largest=40) == ["connected spill too large"]
     assert c.reasons(p, largest=None) == ["component limit reached"]
+
+
+def test_dots():
+    from mattecheck.regions import Regions
+
+    p = Policy(max_blob=2, allowed_percent=60)
+    for mask, decision in [([[1, 0, 1, 0, 1, 0]], True), ([[1, 1, 1, 0, 0, 0]], False)]:
+        r = Regions()
+        r.consume(mask)
+        assert (not Counts(5, 6, 4, 3).reasons(p, r.groups()[0].pixels)) == decision
