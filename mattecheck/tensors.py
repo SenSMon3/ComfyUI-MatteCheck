@@ -1,0 +1,27 @@
+from __future__ import annotations
+
+import torch
+
+
+def prepare(reference, edits, mask):
+    if not all(torch.is_tensor(t) and t.is_floating_point() for t in (reference, edits, mask)):
+        raise TypeError("expected floating-point tensors")
+    if (
+        reference.ndim != 4
+        or edits.ndim != 4
+        or reference.shape[-1] != 3
+        or edits.shape[-1] != 3
+    ):
+        raise ValueError("expected BHWC RGB images")
+    if mask.ndim == 2:
+        mask = mask.unsqueeze(0)
+    if (
+        mask.ndim != 3
+        or edits.shape[1:3] != mask.shape[1:3]
+        or reference.shape[1:] != edits.shape[1:]
+    ):
+        raise ValueError("match the image and mask dimensions before inspection")
+    b, h, w, _ = edits.shape
+    if not b * h * w or len(reference) not in {1, b} or len(mask) not in {1, b}:
+        raise ValueError("each input needs one item or one per edit")
+    return reference.expand(b, -1, -1, -1), edits, mask.expand(b, -1, -1)
