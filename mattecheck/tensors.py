@@ -24,4 +24,10 @@ def prepare(reference, edits, mask):
     b, h, w, _ = edits.shape
     if not b * h * w or len(reference) not in {1, b} or len(mask) not in {1, b}:
         raise ValueError("each input needs one item or one per edit")
+    if len({t.device for t in (reference, edits, mask)}) != 1:
+        raise ValueError("image and mask devices must match")
+    for value in (reference, edits, mask):
+        lo, hi = torch.aminmax(value.detach())
+        if not (lo.item() >= 0 and hi.item() <= 1):
+            raise ValueError("expected finite colors and mask values in [0,1]")
     return reference.expand(b, -1, -1, -1), edits, mask.expand(b, -1, -1)

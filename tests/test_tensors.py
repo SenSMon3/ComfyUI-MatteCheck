@@ -17,3 +17,13 @@ def test_broadcast():
         T.prepare(image(), image(3), mask[:, 1:, :])
     with pytest.raises(ValueError):
         T.prepare(image(), image(), image())
+
+
+@pytest.mark.parametrize("bad", [float("inf"), float("nan"), 1.1, -0.1])
+def test_input_range(bad):
+    item = image()
+    item[0, 3, 1, 2] = bad
+    with pytest.raises(ValueError, match="finite"):
+        T.prepare(item, image(), image()[..., 0])
+    with pytest.raises(TypeError):
+        T.prepare(image().byte(), image(), image()[..., 0])
