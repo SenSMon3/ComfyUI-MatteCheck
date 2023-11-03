@@ -41,3 +41,9 @@ def test_guard():
     inside, out = T.zones(base, 0.5, 2)
     assert inside.sum() == 1 and out.sum() == 55
     assert not out[0, 2, 2] and out[0, 3, 3]
+
+
+def test_rgb():
+    target = image().half()
+    target[0, 0, 0] = torch.tensor([0.2, 0.5, 0.1])
+    assert T.delta(image(), target, "rgb")[0, 0, 0] == 127.5

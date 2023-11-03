@@ -45,3 +45,10 @@ def zones(mask, cutoff, guard):
     horizontal = F.max_pool2d(data, (1, k), stride=1, padding=(0, guard))
     grown = F.max_pool2d(horizontal, (k, 1), stride=1, padding=(guard, 0))
     return inside, ~grown[:, 0].bool()
+
+
+def delta(a, b, metric):
+    a, b = a.float(), b.float()
+    if metric == "rgb":
+        return (a - b).abs().amax(dim=-1) * 255
+    raise ValueError("unknown color metric")
