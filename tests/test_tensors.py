@@ -33,3 +33,11 @@ def test_soft():
     inside, out = T.zones(torch.tensor([[[0.0, 0.49, 0.5, 0.7]]]), 0.5, 0)
     assert inside.tolist() == [[[False, False, True, True]]]
     assert torch.equal(inside, ~out)
+
+
+def test_guard():
+    base = torch.zeros(1, 8, 8)
+    base[0, 0, 0] = 1
+    inside, out = T.zones(base, 0.5, 2)
+    assert inside.sum() == 1 and out.sum() == 55
+    assert not out[0, 2, 2] and out[0, 3, 3]

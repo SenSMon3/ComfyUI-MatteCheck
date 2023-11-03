@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import torch
+from torch.nn import functional as F
 
 
 def prepare(reference, edits, mask):
@@ -37,4 +38,10 @@ def zones(mask, cutoff, guard):
     inside = mask >= cutoff
     if guard == 0:
         return inside, ~inside
-    raise ValueError("positive guards require dilation")
+    if type(guard) is not int or not 1 <= guard <= 128:
+        raise ValueError("unsupported guard size")
+    k = 2 * guard + 1
+    data = inside.float().unsqueeze(1)
+    horizontal = F.max_pool2d(data, (1, k), stride=1, padding=(0, guard))
+    grown = F.max_pool2d(horizontal, (k, 1), stride=1, padding=(guard, 0))
+    return inside, ~grown[:, 0].bool()
