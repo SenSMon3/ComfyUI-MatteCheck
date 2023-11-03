@@ -27,3 +27,9 @@ def test_input_range(bad):
         T.prepare(item, image(), image()[..., 0])
     with pytest.raises(TypeError):
         T.prepare(image().byte(), image(), image()[..., 0])
+
+
+def test_soft():
+    inside, out = T.zones(torch.tensor([[[0.0, 0.49, 0.5, 0.7]]]), 0.5, 0)
+    assert inside.tolist() == [[[False, False, True, True]]]
+    assert torch.equal(inside, ~out)

@@ -31,3 +31,10 @@ def prepare(reference, edits, mask):
         if not (lo.item() >= 0 and hi.item() <= 1):
             raise ValueError("expected finite colors and mask values in [0,1]")
     return reference.expand(b, -1, -1, -1), edits, mask.expand(b, -1, -1)
+
+
+def zones(mask, cutoff, guard):
+    inside = mask >= cutoff
+    if guard == 0:
+        return inside, ~inside
+    raise ValueError("positive guards require dilation")
