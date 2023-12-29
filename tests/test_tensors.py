@@ -59,3 +59,15 @@ def test_oklab():
         rtol=1e-5,
     )
     assert T.delta(colors[0], colors[1], "oklab").item() == pytest.approx(100)
+
+
+@pytest.mark.parametrize("rows", [1, 3, 8, 128])
+def test_seams(rows):
+    base = image()[..., 0]
+    base[0, 4, 6] = 1
+    expected = T.zones(base, 0.5, 3)[1]
+    got = torch.cat(
+        [T.zones(base[:, ext], 0.5, 3)[1][:, part] for _, ext, part in T.stripes(11, rows, 3)],
+        dim=1,
+    )
+    assert torch.equal(got, expected)

@@ -74,3 +74,13 @@ def oklab(x):
         ]
     )
     return ((linear @ m1.T).clamp_min(0) ** (1 / 3)) @ m2.T
+
+
+def stripes(height, rows, guard):
+    if type(rows) is not int or rows < 1:
+        raise ValueError("tile height must be positive")
+    for top in range(0, height, rows):
+        stop = min(height, top + rows)
+        left = max(0, top - guard)
+        right = min(height, stop + guard)
+        yield slice(top, stop), slice(left, right), slice(top - left, stop - left)
