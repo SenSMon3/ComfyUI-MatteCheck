@@ -51,4 +51,26 @@ def delta(a, b, metric):
     a, b = a.float(), b.float()
     if metric == "rgb":
         return (a - b).abs().amax(dim=-1) * 255
+    if metric == "oklab":
+        return torch.linalg.vector_norm(oklab(a) - oklab(b), dim=-1) * 100
     raise ValueError("unknown color metric")
+
+
+def oklab(x):
+    """sRGB D65 to Oklab. Matrices from https://bottosson.github.io/posts/oklab/."""
+    linear = torch.where(x <= 0.04045, x / 12.92, ((x + 0.055) / 1.055) ** 2.4)
+    m1 = x.new_tensor(
+        [
+            [0.4122214708, 0.5363325363, 0.0514459929],
+            [0.2119034982, 0.6806995451, 0.1073969566],
+            [0.0883024619, 0.2817188376, 0.6299787005],
+        ]
+    )
+    m2 = x.new_tensor(
+        [
+            [0.2104542553, 0.7936177850, -0.0040720468],
+            [1.9779984951, -2.4285922050, 0.4505937099],
+            [0.0259040371, 0.7827717662, -0.8086757660],
+        ]
+    )
+    return ((linear @ m1.T).clamp_min(0) ** (1 / 3)) @ m2.T

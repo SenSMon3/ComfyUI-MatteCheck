@@ -47,3 +47,15 @@ def test_rgb():
     target = image().half()
     target[0, 0, 0] = torch.tensor([0.2, 0.5, 0.1])
     assert T.delta(image(), target, "rgb")[0, 0, 0] == 127.5
+
+
+def test_oklab():
+    colors = torch.tensor([[0.0, 0, 0], [1, 1, 1], [1, 0, 0]])
+    values = T.oklab(colors)
+    torch.testing.assert_close(
+        values,
+        torch.tensor([[0.0, 0, 0], [1.0, 0, 0], [0.627955, 0.224863, 0.125846]]),
+        atol=1e-5,
+        rtol=1e-5,
+    )
+    assert T.delta(colors[0], colors[1], "oklab").item() == pytest.approx(100)

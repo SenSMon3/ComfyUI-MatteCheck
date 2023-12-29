@@ -27,7 +27,7 @@ class Policy:
                 raise ValueError(f"{key} outside [0,{upper}]")
         if self.cutoff == 0 or type(self.guard) is not int or not 0 <= self.guard <= 128:
             raise ValueError("cutoff must be positive and guard must be 0..128 pixels")
-        if self.metric != "rgb":
+        if self.metric not in {"rgb", "oklab"}:
             raise ValueError("unknown color metric")
         if self.max_blob is not None and (type(self.max_blob) is not int or self.max_blob < 0):
             raise ValueError("max_blob must be a nonnegative integer")
