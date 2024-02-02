@@ -71,3 +71,11 @@ def test_seams(rows):
         dim=1,
     )
     assert torch.equal(got, expected)
+
+
+def test_threshold_inclusive():
+    values = torch.arange(256, dtype=torch.float32) / 255
+    a, b = values[:-4], values[4:]
+    distance = T.delta(a[:, None], b[:, None], "rgb")
+    assert not T.exceeds(distance, 4, "rgb").any()
+    assert T.exceeds(distance, 3.99, "rgb").all()

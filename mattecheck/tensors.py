@@ -84,3 +84,9 @@ def stripes(height, rows, guard):
         left = max(0, top - guard)
         right = min(height, stop + guard)
         yield slice(top, stop), slice(left, right), slice(top - left, stop - left)
+
+
+def exceeds(distance, threshold, metric):
+    # Float32 subtraction of decoded byte codes can cross an exact integer by a few ulps.
+    epsilon = 2e-5 if threshold > 0 and metric == "rgb" else 0
+    return distance > threshold + epsilon
