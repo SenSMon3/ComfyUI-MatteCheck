@@ -18,3 +18,16 @@ def test_hit():
     d, inside, out = mc.changes(a, b, m.bool(), ~m.bool(), Policy())
     assert d.shape == m.shape
     assert inside.sum() == 4 and out.sum() == 2
+
+
+def tally():
+    a, b, m = example()
+    totals = mc._Totals()
+    d, inside, out = mc.changes(a, b, m.bool(), ~m.bool(), Policy())
+    totals.update(m[0].bool(), ~m[0].bool(), inside[0], out[0], d[0], 0)
+    return totals
+
+
+def test_counts():
+    c = tally().counts
+    assert c.inside == 4 and c.outside == 44 and c.leaked == 2 and c.changed == 4
