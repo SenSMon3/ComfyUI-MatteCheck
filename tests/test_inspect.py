@@ -1,3 +1,4 @@
+import pytest
 import torch
 from mattecheck import Policy
 from mattecheck import inspect as mc
@@ -31,3 +32,9 @@ def tally():
 def test_counts():
     c = tally().counts
     assert c.inside == 4 and c.outside == 44 and c.leaked == 2 and c.changed == 4
+
+
+def test_peak():
+    t = tally()
+    assert t.peak == pytest.approx(153)
+    assert t.total == pytest.approx(306)

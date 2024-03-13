@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import torch
+
 from . import tensors as T
 from .policy import Counts
 
@@ -15,12 +17,16 @@ def changes(a, b, inside, outside, p):
 class _Totals:
     def __init__(self):
         self.inside = self.outside = self.edited = self.leaked = 0
+        self.peak = self.total = 0.0
 
     def update(self, inside, outside, edited, leaked, distance, top):
         self.inside += int(inside.sum().item())
         self.outside += int(outside.sum().item())
         self.edited += int(edited.sum().item())
         self.leaked += int(leaked.sum().item())
+        protected = distance.masked_fill(~outside, 0)
+        self.total += float(protected.sum(dtype=torch.float32).item())
+        self.peak = max(self.peak, float(protected.max().item()))
 
     @property
     def counts(self):
