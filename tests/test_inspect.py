@@ -38,3 +38,8 @@ def test_peak():
     t = tally()
     assert t.peak == pytest.approx(153)
     assert t.total == pytest.approx(306)
+
+
+def test_region():
+    g = tally().parts.groups()
+    assert g[0].pixels == 2 and g[0].box.right == 2

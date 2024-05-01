@@ -6,6 +6,7 @@ import torch
 
 from . import tensors as T
 from .policy import Counts
+from .regions import Regions
 
 
 def changes(a, b, inside, outside, p):
@@ -18,6 +19,7 @@ class _Totals:
     def __init__(self):
         self.inside = self.outside = self.edited = self.leaked = 0
         self.peak = self.total = 0.0
+        self.parts = Regions()
 
     def update(self, inside, outside, edited, leaked, distance, top):
         self.inside += int(inside.sum().item())
@@ -27,6 +29,8 @@ class _Totals:
         protected = distance.masked_fill(~outside, 0)
         self.total += float(protected.sum(dtype=torch.float32).item())
         self.peak = max(self.peak, float(protected.max().item()))
+        if not self.parts.truncated and leaked.any().item():
+            self.parts.consume(leaked.detach().cpu().numpy(), top)
 
     @property
     def counts(self):
