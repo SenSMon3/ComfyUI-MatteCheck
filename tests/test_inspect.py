@@ -43,3 +43,13 @@ def test_peak():
 def test_region():
     g = tally().parts.groups()
     assert g[0].pixels == 2 and g[0].box.right == 2
+
+
+def test_report():
+    r = tally().report(3, Policy(), 48)
+    assert r["index"] == 3 and r["component_count"] == 1 and not r["pass"]
+    assert r["regions"][0]["box"] == {"left": 0, "right": 2, "top": 0, "bottom": 1}
+    t = tally()
+    t.parts.truncated = True
+    r = t.report(3, Policy(max_blob=2, allowed_percent=100), 48)
+    assert not r["pass"] and r["component_count"] is None and not r["regions"]

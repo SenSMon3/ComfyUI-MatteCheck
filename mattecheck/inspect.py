@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from dataclasses import asdict
+
 import torch
 
 from . import tensors as T
@@ -35,3 +37,22 @@ class _Totals:
     @property
     def counts(self):
         return Counts(self.inside, self.outside, self.edited, self.leaked)
+
+    def report(self, index, p, pixels):
+        areas = self.parts.groups()
+        largest = None if areas is None else (areas[0].pixels if areas else 0)
+        reasons = self.counts.reasons(p, largest)
+        return {
+            "index": index,
+            "pass": not reasons,
+            "reasons": reasons,
+            **asdict(self.counts),
+            "guarded": pixels - self.inside - self.outside,
+            "edit_percent": self.counts.edit_percent,
+            "leak_percent": self.counts.leak_percent,
+            "peak_outside": self.peak if self.outside else None,
+            "mean_outside": self.total / self.outside if self.outside else None,
+            "component_count": None if areas is None else len(areas),
+            "largest": largest,
+            "regions": [] if areas is None else [asdict(r) for r in areas[:8]],
+        }
