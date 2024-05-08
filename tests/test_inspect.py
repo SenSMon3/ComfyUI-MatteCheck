@@ -53,3 +53,9 @@ def test_report():
     t.parts.truncated = True
     r = t.report(3, Policy(max_blob=2, allowed_percent=100), 48)
     assert not r["pass"] and r["component_count"] is None and not r["regions"]
+
+
+def test_one():
+    r, bits = mc.inspect_one(*example(), Policy(), 4, 2)
+    assert r == tally().report(4, Policy(), 48)
+    assert bits.sum() == 2 and bits.dtype == torch.bool

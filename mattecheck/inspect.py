@@ -56,3 +56,17 @@ class _Totals:
             "largest": largest,
             "regions": [] if areas is None else [asdict(r) for r in areas[:8]],
         }
+
+
+def inspect_one(reference, edit, mask, p, index, rows):
+    h, w = mask.shape[1:]
+    totals = _Totals()
+    spill = torch.empty_like(mask, dtype=torch.bool)
+    for part, ext, local in T.stripes(h, rows, p.guard):
+        core, protected = T.zones(mask[:, ext], p.cutoff, p.guard)
+        core = core[:, local]
+        protected = protected[:, local]
+        dist, inside, outside = changes(reference[:, part], edit[:, part], core, protected, p)
+        spill[:, part] = outside
+        totals.update(core[0], protected[0], inside[0], outside[0], dist[0], part.start)
+    return totals.report(index, p, h * w), spill
