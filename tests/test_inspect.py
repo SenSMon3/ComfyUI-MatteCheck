@@ -1,3 +1,5 @@
+import json
+
 import pytest
 import torch
 from mattecheck import Policy
@@ -59,3 +61,9 @@ def test_one():
     r, bits = mc.inspect_one(*example(), Policy(), 4, 2)
     assert r == tally().report(4, Policy(), 48)
     assert bits.sum() == 2 and bits.dtype == torch.bool
+
+
+def test_json():
+    r, bits = mc.inspect_one(*example(), Policy(), 0, 1)
+    job = mc.Batch(Policy(), [r], bits)
+    assert not job.passed and json.loads(job.json())["height"] == 6

@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
-from dataclasses import asdict
+import json
+from dataclasses import asdict, dataclass
 
 import torch
 
 from . import tensors as T
-from .policy import Counts
+from .policy import Counts, Policy
 from .regions import Regions
 
 
@@ -70,3 +71,27 @@ def inspect_one(reference, edit, mask, p, index, rows):
         spill[:, part] = outside
         totals.update(core[0], protected[0], inside[0], outside[0], dist[0], part.start)
     return totals.report(index, p, h * w), spill
+
+
+@dataclass(frozen=True)
+class Batch:
+    policy: Policy
+    items: list[dict]
+    spill: torch.Tensor
+
+    @property
+    def passed(self):
+        return bool(self.items) and all(item["pass"] for item in self.items)
+
+    def document(self):
+        return {
+            "format": "mattecheck/1",
+            "height": self.spill.shape[1],
+            "width": self.spill.shape[2],
+            "policy": asdict(self.policy),
+            "all_pass": self.passed,
+            "items": self.items,
+        }
+
+    def json(self):
+        return json.dumps(self.document(), allow_nan=False, sort_keys=True, indent=2)
