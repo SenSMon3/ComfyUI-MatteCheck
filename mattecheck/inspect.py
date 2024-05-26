@@ -95,3 +95,16 @@ class Batch:
 
     def json(self):
         return json.dumps(self.document(), allow_nan=False, sort_keys=True, indent=2)
+
+
+@torch.no_grad()
+def inspect_batch(reference, edits, mask, policy=Policy(), *, rows=256):
+    before, edits, mask = T.prepare(reference, edits, mask)
+    spills = torch.empty(mask.shape, dtype=torch.bool, device=mask.device)
+    reports = []
+    for i in range(len(edits)):
+        one = slice(i, i + 1)
+        item, bits = inspect_one(before[one], edits[one], mask[one], policy, i, rows)
+        reports.append(item)
+        spills[one] = bits
+    return Batch(policy, reports, spills)

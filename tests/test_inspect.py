@@ -67,3 +67,12 @@ def test_json():
     r, bits = mc.inspect_one(*example(), Policy(), 0, 1)
     job = mc.Batch(Policy(), [r], bits)
     assert not job.passed and json.loads(job.json())["height"] == 6
+
+
+def test_pair():
+    a, b, m = example()
+    c = b.clone()
+    c[:, 0] = 0
+    job = mc.inspect_batch(a, torch.cat([b, c, a]), m)
+    assert [r["pass"] for r in job.items] == [False, True, False]
+    assert job.spill.shape == (3, 6, 8)
