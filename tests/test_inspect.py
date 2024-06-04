@@ -76,3 +76,22 @@ def test_pair():
     job = mc.inspect_batch(a, torch.cat([b, c, a]), m)
     assert [r["pass"] for r in job.items] == [False, True, False]
     assert job.spill.shape == (3, 6, 8)
+
+
+@pytest.mark.parametrize("metric", ["rgb", "oklab"])
+def test_equivalent(metric):
+    g = torch.Generator().manual_seed(128)
+    base = torch.rand(2, 33, 41, 3, generator=g)
+    batch = torch.rand(2, 33, 41, 3, generator=g)
+    mask = torch.rand(2, 33, 41, generator=g)
+    p = Policy(guard=2, cutoff=0.97, metric=metric, threshold=20)
+    full = mc.inspect_batch(base, batch, mask, p)
+    for rows in [1, 3, 9, 32]:
+        check = mc.inspect_batch(base, batch, mask, p, rows=rows)
+        assert torch.equal(full.spill, check.spill)
+        for x, y in zip(full.items, check.items):
+            for k in x:
+                if k in ("mean_outside", "peak_outside"):
+                    assert x[k] == pytest.approx(y[k], abs=1e-4)
+                else:
+                    assert x[k] == y[k]
