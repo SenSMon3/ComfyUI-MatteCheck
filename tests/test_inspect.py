@@ -107,3 +107,13 @@ def test_guarded():
         job = mc.inspect_batch(a, b, torch.full_like(m, color))
         assert problem in job.items[0]["reasons"] and not job.passed
         assert "NaN" not in job.json()
+
+
+def test_strides():
+    a, b, m = example()
+    orig = b.clone()
+    result = mc.inspect_batch(
+        a.transpose(1, 2), b.requires_grad_().transpose(1, 2), m.transpose(1, 2)
+    )
+    assert not result.spill.requires_grad
+    assert torch.equal(orig, b)
