@@ -95,3 +95,15 @@ def test_equivalent(metric):
                     assert x[k] == pytest.approx(y[k], abs=1e-4)
                 else:
                     assert x[k] == y[k]
+
+
+def test_guarded():
+    a, b, m = example()
+    m = m * 0.75
+    b[0, 1, 3] = 1
+    r = mc.inspect_batch(a, b, m, Policy(guard=1)).items[0]
+    assert r["guarded"] == 12 and r["leaked"] == 2
+    for color, problem in [(0, "empty edit mask"), (1, "no protected pixels")]:
+        job = mc.inspect_batch(a, b, torch.full_like(m, color))
+        assert problem in job.items[0]["reasons"] and not job.passed
+        assert "NaN" not in job.json()
