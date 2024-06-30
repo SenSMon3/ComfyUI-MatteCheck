@@ -117,3 +117,12 @@ def test_strides():
     )
     assert not result.spill.requires_grad
     assert torch.equal(orig, b)
+
+
+def test_many():
+    a, b, m = example()
+    imgs = b.expand(16, -1, -1, -1)
+    masks = m.expand(16, -1, -1).clone()
+    masks[6] = 0
+    r = mc.inspect_batch(a, imgs, masks, Policy(allowed_percent=5))
+    assert [i["index"] for i in r.items if not i["pass"]] == [6]
