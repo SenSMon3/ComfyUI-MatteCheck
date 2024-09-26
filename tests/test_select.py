@@ -1,5 +1,6 @@
 import pytest
 import torch
+from mattecheck import Policy
 from mattecheck.inspect import inspect_batch
 from mattecheck.select import NoMatch, best
 
@@ -36,3 +37,16 @@ def test_fail_closed():
         best(inspect_batch(a, b[:2], m))
     assert not exc.value.report["all_pass"]
     assert exc.value.report["items"][0]["leaked"] == 4
+
+
+def test_tie_breaks():
+    a, b, m = candidates()
+    p = Policy(allowed_percent=5)
+    assert best(inspect_batch(a, b[:2], m, p)) == 1
+    b[0, 1, 2:4] = 0
+    assert best(inspect_batch(a, b[:2], m, p)) == 0
+    b[0, 1, :2] = 1
+    b[0, 1, 1] = 0.8
+    assert best(inspect_batch(a, b[:2], m, p)) == 0
+    b[0] = b[1]
+    assert best(inspect_batch(a, b[:2], m, p)) == 0
