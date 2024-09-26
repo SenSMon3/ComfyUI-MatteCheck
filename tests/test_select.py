@@ -1,7 +1,7 @@
 import pytest
 import torch
 from mattecheck.inspect import inspect_batch
-from mattecheck.select import best
+from mattecheck.select import NoMatch, best
 
 
 def candidates():
@@ -28,3 +28,11 @@ def test_pick():
     assert index == 2 and result.items[2]["leaked"] == 0
     with pytest.raises(ValueError, match="shared"):
         choose(a, b, m.expand(4, -1, -1))
+
+
+def test_fail_closed():
+    a, b, m = candidates()
+    with pytest.raises(NoMatch) as exc:
+        best(inspect_batch(a, b[:2], m))
+    assert not exc.value.report["all_pass"]
+    assert exc.value.report["items"][0]["leaked"] == 4
