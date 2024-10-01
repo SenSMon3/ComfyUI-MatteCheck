@@ -50,3 +50,9 @@ def test_tie_breaks():
     assert best(inspect_batch(a, b[:2], m, p)) == 0
     b[0] = b[1]
     assert best(inspect_batch(a, b[:2], m, p)) == 0
+
+
+def test_require_edit():
+    a, b, m = candidates()
+    assert best(inspect_batch(a, b[[3, 2]], m)) == 1
+    assert best(inspect_batch(a, b[[3, 2]], m, Policy(required_percent=0))) == 0
