@@ -20,6 +20,7 @@ def lock(
     mask,
     *,
     cutoff=0.5,
+    feather=False,
 ):
     from .tensors import prepare
 
@@ -29,4 +30,7 @@ def lock(
     keep = mask >= cutoff
     base = reference
     value = edits.to(base.dtype)
+    if feather:
+        alpha = mask[..., None].to(base.dtype)
+        value = torch.lerp(base, value, alpha)
     return torch.where(keep[..., None], value, base)

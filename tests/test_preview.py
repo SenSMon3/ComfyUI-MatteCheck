@@ -25,3 +25,13 @@ def test_protection():
     result = lock(a, b, m)
     assert inspect_batch(a, result, m).passed
     assert b.min() == 1.0
+
+
+def test_feather():
+    from mattecheck.preview import lock
+
+    a = torch.zeros(1, 1, 4, 3)
+    b = torch.ones_like(a)
+    mask = torch.tensor([[0.12, 0.49, 0.50, 1.0]])
+    c = lock(a, b, mask, feather=True)
+    assert c[0, 0, :, 0].tolist() == [0.0, 0.0, 0.5, 1.0]
