@@ -12,3 +12,16 @@ def test_tint():
     assert source.sum() == 0
     with pytest.raises(ValueError):
         overlay(source, mask, opacity=3)
+
+
+def test_protection():
+    from mattecheck import inspect_batch
+    from mattecheck.preview import lock
+
+    a = torch.zeros(1, 10, 12, 3)
+    b = torch.ones(2, 10, 12, 3)
+    m = torch.zeros(10, 12)
+    m[2:4, 1:9] = 1
+    result = lock(a, b, m)
+    assert inspect_batch(a, result, m).passed
+    assert b.min() == 1.0
