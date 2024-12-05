@@ -35,3 +35,16 @@ def test_feather():
     mask = torch.tensor([[0.12, 0.49, 0.50, 1.0]])
     c = lock(a, b, mask, feather=True)
     assert c[0, 0, :, 0].tolist() == [0.0, 0.0, 0.5, 1.0]
+
+
+@pytest.mark.parametrize("dtype", [torch.float16, torch.float32])
+@pytest.mark.parametrize("feather", [True, False])
+def test_protected(dtype, feather):
+    from mattecheck.preview import lock
+
+    gen = torch.Generator().manual_seed(54)
+    a = torch.rand((1, 23, 33, 3), generator=gen, dtype=dtype)
+    b = torch.rand((3, 23, 33, 3), generator=gen)
+    m = torch.rand((3, 23, 33), generator=gen)
+    out = lock(a, b, m, feather=feather)
+    assert torch.equal(out[m < 0.5], a.expand_as(out)[m < 0.5])
