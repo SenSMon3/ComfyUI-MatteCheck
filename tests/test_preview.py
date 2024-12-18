@@ -48,3 +48,16 @@ def test_protected(dtype, feather):
     m = torch.rand((3, 23, 33), generator=gen)
     out = lock(a, b, m, feather=feather)
     assert torch.equal(out[m < 0.5], a.expand_as(out)[m < 0.5])
+
+
+def test_split_spill():
+    from mattecheck import inspect_batch
+
+    a = torch.zeros(1, 24, 11, 3)
+    b = a.clone()
+    b[:, 3:22, 1:4] = 1.0
+    mask = torch.zeros(24, 11)
+    mask[2:4, 8:10] = 1.0
+    row = inspect_batch(a, b, mask, rows=4).items[0]
+    assert row["component_count"] == 1 and row["largest"] == 57
+    assert row["regions"][0]["box"] == {"left": 1, "top": 3, "right": 4, "bottom": 22}
