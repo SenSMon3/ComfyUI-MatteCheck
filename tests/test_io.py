@@ -1,4 +1,5 @@
 import pytest
+import torch
 from mattecheck.io import load
 from PIL import Image
 
@@ -12,3 +13,14 @@ def test_mask(tmp_path):
     Image.new("RGBA", (6, 6), (2, 2, 2, 240)).save(path)
     with pytest.raises(ValueError, match="flatten"):
         load(path)
+
+
+def test_round_trip(tmp_path):
+    from mattecheck.io import save
+
+    path = tmp_path / "sample.png"
+    values = torch.tensor([[True, False], [False, True]])
+    save(path, values)
+    assert torch.equal(load(path, mask=True)[0].bool(), values)
+    with pytest.raises(FileExistsError):
+        save(path, ~values)

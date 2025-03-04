@@ -22,3 +22,11 @@ def load(path, *, mask=False):
                 raise ValueError("expected a grayscale edit mask")
         data = np.array(image.convert("L" if mask else "RGB"))
     return torch.from_numpy(data).float().div_(255).unsqueeze(0)
+
+
+def save(path, tensor):
+    if tensor.ndim not in (2, 3) or (tensor.ndim == 3 and tensor.shape[-1] != 3):
+        raise ValueError("expected one mask or RGB frame")
+    pixels = tensor.detach().float().clamp(0, 1).mul(255).round().byte().cpu().numpy()
+    with open(path, "xb") as file:
+        Image.fromarray(pixels).save(file, format="PNG")
