@@ -24,3 +24,30 @@ def test_round_trip(tmp_path):
     assert torch.equal(load(path, mask=True)[0].bool(), values)
     with pytest.raises(FileExistsError):
         save(path, ~values)
+
+
+@pytest.fixture
+def files(tmp_path):
+    from mattecheck.io import save
+
+    ref = torch.zeros(16, 16, 3)
+    mask = torch.zeros(16, 16)
+    mask[:4, :4] = 1
+    good = ref.clone()
+    good[:4, :4] = 0.9
+    bad = good.clone()
+    bad[9, 10] = 0.75
+    names = []
+    for name, data in zip(("ref", "mask", "bad", "good"), (ref, mask, bad, good)):
+        path = tmp_path / (name + ".png")
+        save(path, data)
+        names.append(str(path))
+    return names
+
+
+def test_exit_status(files):
+    from mattecheck.__main__ import main
+
+    assert main(files) == 1
+    assert main([*files[:2], files[-1]]) == 0
+    assert main(files + ["absent.png"]) == 2
