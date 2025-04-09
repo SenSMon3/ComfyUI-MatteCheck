@@ -51,3 +51,10 @@ def test_exit_status(files):
     assert main(files) == 1
     assert main([*files[:2], files[-1]]) == 0
     assert main(files + ["absent.png"]) == 2
+
+
+def test_tolerance(files):
+    from mattecheck.__main__ import main
+
+    assert main(files + ["--allow", "0.5"]) == 0
+    assert main(files + ["--allow", "0.5", "--max-blob", "0"]) == 1

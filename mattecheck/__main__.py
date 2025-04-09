@@ -18,9 +18,31 @@ def run(argv=None):
     parser.add_argument("reference", type=Path)
     parser.add_argument("mask", type=Path)
     parser.add_argument("edits", type=Path, nargs="+")
+    parser.add_argument("--metric", choices=["rgb", "oklab"], default="rgb")
+    parser.add_argument("--threshold", type=float, default=4)
+    parser.add_argument(
+        "--guard", type=int, default=0, help="exclude a ring outside the mask, in pixels"
+    )
+    parser.add_argument("--cutoff", type=float, default=0.5)
+    parser.add_argument(
+        "--allow", type=float, default=0, help="maximum percent of protected pixels changed"
+    )
+    parser.add_argument(
+        "--require", type=float, default=1, help="minimum percent of edit area changed"
+    )
+    parser.add_argument("--max-blob", type=int, help="maximum connected spill in pixels")
+    parser.add_argument("--rows", type=int, default=256)
     args = parser.parse_args(argv)
-    policy = Policy()
-    rows = 256
+    policy = Policy(
+        cutoff=args.cutoff,
+        guard=args.guard,
+        threshold=args.threshold,
+        allowed_percent=args.allow,
+        required_percent=args.require,
+        metric=args.metric,
+        max_blob=args.max_blob,
+    )
+    rows = args.rows
     origin = load(args.reference)
     mask = load(args.mask, mask=True)
     frames = [load(p) for p in args.edits]
