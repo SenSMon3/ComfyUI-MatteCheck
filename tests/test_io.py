@@ -58,3 +58,12 @@ def test_tolerance(files):
 
     assert main(files + ["--allow", "0.5"]) == 0
     assert main(files + ["--allow", "0.5", "--max-blob", "0"]) == 1
+
+
+def test_no_clobber(files, tmp_path):
+    from mattecheck.__main__ import main
+
+    out = tmp_path / "out"
+    assert main(files + ["--output", str(out)]) == 1
+    assert load(out / "spill-0.png", mask=True).sum() == 1
+    assert main(files + ["--output", str(out)]) == 2

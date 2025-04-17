@@ -7,8 +7,9 @@ from pathlib import Path
 import torch
 
 from .inspect import inspect_batch
-from .io import load
+from .io import load, save
 from .policy import Policy
+from .preview import overlay
 
 
 def run(argv=None):
@@ -32,6 +33,7 @@ def run(argv=None):
     )
     parser.add_argument("--max-blob", type=int, help="maximum connected spill in pixels")
     parser.add_argument("--rows", type=int, default=256)
+    parser.add_argument("--output", type=Path, help="new folder for overlays and leak maps")
     args = parser.parse_args(argv)
     policy = Policy(
         cutoff=args.cutoff,
@@ -51,6 +53,12 @@ def run(argv=None):
     edits = torch.cat(frames)
     batch = inspect_batch(origin, edits, mask, policy, rows=rows)
     print(batch.json())
+    if args.output:
+        args.output.mkdir(parents=True, exist_ok=False)
+        (args.output / "report.json").write_text(batch.json() + "\n", "utf-8")
+        for i, bits in enumerate(batch.spill):
+            save(args.output / f"spill-{i}.png", bits)
+            save(args.output / f"check-{i}.png", overlay(edits[i], bits))
     return 0 if batch.passed else 1
 
 
