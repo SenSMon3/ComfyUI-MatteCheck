@@ -10,6 +10,7 @@ from .inspect import inspect_batch
 from .io import load, save
 from .policy import Policy
 from .preview import overlay
+from .select import NoMatch, best
 
 
 def run(argv=None):
@@ -34,6 +35,7 @@ def run(argv=None):
     parser.add_argument("--max-blob", type=int, help="maximum connected spill in pixels")
     parser.add_argument("--rows", type=int, default=256)
     parser.add_argument("--output", type=Path, help="new folder for overlays and leak maps")
+    parser.add_argument("--pick", action="store_true", help="pass if at least one edit passes")
     args = parser.parse_args(argv)
     policy = Policy(
         cutoff=args.cutoff,
@@ -59,6 +61,15 @@ def run(argv=None):
         for i, bits in enumerate(batch.spill):
             save(args.output / f"spill-{i}.png", bits)
             save(args.output / f"check-{i}.png", overlay(edits[i], bits))
+    if args.pick:
+        try:
+            winner = best(batch)
+        except NoMatch:
+            return 1
+        if args.output:
+            (args.output / "index.txt").write_text(str(winner) + "\n", "utf-8")
+        print(f"selected index {winner}", file=sys.stderr)
+        return 0
     return 0 if batch.passed else 1
 
 

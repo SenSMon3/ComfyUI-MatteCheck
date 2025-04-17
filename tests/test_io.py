@@ -67,3 +67,12 @@ def test_no_clobber(files, tmp_path):
     assert main(files + ["--output", str(out)]) == 1
     assert load(out / "spill-0.png", mask=True).sum() == 1
     assert main(files + ["--output", str(out)]) == 2
+
+
+def test_pick(files, tmp_path):
+    from mattecheck.__main__ import main
+
+    out = tmp_path / "out"
+    assert main(files + ["--pick", "--output", str(out)]) == 0
+    assert (out / "index.txt").read_text() == "1\n"
+    assert main(files[:3] + ["--pick"]) == 1
