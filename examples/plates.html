@@ -86,6 +86,16 @@ function render(name){
     tree(x,570-103*Math.sin(x/200+4.1),70+rng()*127,"#10182f")
  }
  for(let i=0;i<62;i++)tree(rng()*width,599,20+rng()*102,"#0b132a");
+ const bad=name==="spill";
+ if(bad)star(529,118,28,"#ffe390");
+ path("M-20 362 Q454 224 970 26 M-20 371 Q454 233 970 35",null,"#171936",3.5);
+ c.save();c.translate(683,139);
+ path("M-15 -5L12 -15M0 -10V36L-25 57M0 36L25 57",null,"#171936",7);
+ path("M-43 51H43Q57 52 60 69L64 121Q64 136 46 142L26 148H-26L-47 142Q-64 136 -64 121L-60 69Q-58 54 -43 51Z","#161932");
+ path("M-48 57H41Q50 58 54 66H-55Z M-58 109H58V124Q54 138 28 139H-34Q-53 136 -58 123Z",bad?"#58ecdb":"#ff785a");
+ path("M-52 74H-24V102H-55Z M-18 74H8V102H-18Z M15 74H50L54 102H15Z",gradient(74,103,["#ffa369","#ffeca1"]));
+ path("M-56 82L-38 74H-24L-55 96Z M15 86L34 74H50L15 99Z","#fff8bd90");
+ path("M-50 117H54",null,"#ffe198",3);oval(35,130,4,4,"#ffdead");c.restore();
  const pix=c.getImageData(0,0,width,height);
  for(let i=0;i<pix.data.length;i+=4){
     const d=(rng()-.5)*7;
@@ -100,6 +110,6 @@ function render(name){
  a.href=canvas.toDataURL("image/png");a.textContent=a.download=name+".png";
  document.body.append(canvas,a)
 }
-["original","mask","clean"].forEach(render);
+["original","mask","clean","spill"].forEach(render);
 </script>
 </html>
