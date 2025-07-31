@@ -1,8 +1,9 @@
 from pathlib import Path
 
 import torch
-from mattecheck import choose
+from mattecheck import choose, inspect_batch
 from mattecheck.io import load
+from mattecheck.preview import lock
 
 BASE = Path(__file__).resolve().parents[1] / "examples"
 
@@ -23,3 +24,10 @@ def test_sample():
     assert [r["leaked"] for r in batch.items] == [4610, 0, 0]
     assert [r["pixels"] for r in batch.items[0]["regions"]] == [3047, 925, 638]
     assert [r["changed"] for r in batch.items] == [22012, 0, 22012]
+
+
+def test_repair():
+    before, batch, mask = plates()
+    fixed = lock(before, batch[:1], mask)
+    assert torch.equal(fixed, batch[2:])
+    assert inspect_batch(before, fixed, mask).passed
