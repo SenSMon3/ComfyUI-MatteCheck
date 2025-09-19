@@ -1,5 +1,7 @@
+import json
 from pathlib import Path
 
+import pytest
 import torch
 from mattecheck import choose, inspect_batch
 from mattecheck.io import load
@@ -31,3 +33,12 @@ def test_repair():
     fixed = lock(before, batch[:1], mask)
     assert torch.equal(fixed, batch[2:])
     assert inspect_batch(before, fixed, mask).passed
+
+
+def test_report():
+    current = inspect_batch(*plates()).document()
+    expected = json.loads((BASE / "report.json").read_bytes())
+    for a, b in zip(current["items"], expected["items"]):
+        for key in ("mean_outside", "peak_outside"):
+            assert a.pop(key) == pytest.approx(b.pop(key), abs=1e-4)
+    assert current == expected

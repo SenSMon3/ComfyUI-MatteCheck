@@ -1,0 +1,100 @@
+{
+  "all_pass": false,
+  "format": "mattecheck/1",
+  "height": 576,
+  "items": [
+    {
+      "changed": 22012,
+      "component_count": 3,
+      "edit_percent": 45.4521051436123,
+      "guarded": 0,
+      "index": 0,
+      "inside": 48429,
+      "largest": 3047,
+      "leak_percent": 0.9137198705332279,
+      "leaked": 4610,
+      "mean_outside": 1.4559561255899043,
+      "outside": 504531,
+      "pass": false,
+      "peak_outside": 199.0,
+      "reasons": [
+        "outside budget exceeded"
+      ],
+      "regions": [
+        {
+          "box": {
+            "bottom": 278,
+            "left": 625,
+            "right": 741,
+            "top": 248
+          },
+          "pixels": 3047
+        },
+        {
+          "box": {
+            "bottom": 205,
+            "left": 628,
+            "right": 737,
+            "top": 196
+          },
+          "pixels": 925
+        },
+        {
+          "box": {
+            "bottom": 146,
+            "left": 501,
+            "right": 557,
+            "top": 90
+          },
+          "pixels": 638
+        }
+      ]
+    },
+    {
+      "changed": 0,
+      "component_count": 0,
+      "edit_percent": 0.0,
+      "guarded": 0,
+      "index": 1,
+      "inside": 48429,
+      "largest": 0,
+      "leak_percent": 0.0,
+      "leaked": 0,
+      "mean_outside": 0.0,
+      "outside": 504531,
+      "pass": false,
+      "peak_outside": 0.0,
+      "reasons": [
+        "too little changed inside"
+      ],
+      "regions": []
+    },
+    {
+      "changed": 22012,
+      "component_count": 0,
+      "edit_percent": 45.4521051436123,
+      "guarded": 0,
+      "index": 2,
+      "inside": 48429,
+      "largest": 0,
+      "leak_percent": 0.0,
+      "leaked": 0,
+      "mean_outside": 0.0,
+      "outside": 504531,
+      "pass": true,
+      "peak_outside": 0.0,
+      "reasons": [],
+      "regions": []
+    }
+  ],
+  "policy": {
+    "allowed_percent": 0,
+    "cutoff": 0.5,
+    "guard": 0,
+    "max_blob": null,
+    "metric": "rgb",
+    "required_percent": 1,
+    "threshold": 4
+  },
+  "width": 960
+}
