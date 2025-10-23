@@ -2,7 +2,7 @@
 
 from comfy_api.latest import ComfyExtension, io
 
-from .mattecheck import Policy, inspect_batch
+from .mattecheck import Policy, choose, inspect_batch
 from .mattecheck.preview import overlay
 
 
@@ -78,8 +78,30 @@ class Inspect(io.ComfyNode):
         )
 
 
+class Pick(io.ComfyNode):
+    @classmethod
+    def define_schema(cls):
+        return io.Schema(
+            node_id="MatteCheckPick",
+            display_name="MatteCheck · Pick",
+            category="image/MatteCheck",
+            inputs=sources() + parameters(),
+            outputs=[
+                io.Image.Output(display_name="selected"),
+                io.Int.Output(display_name="index"),
+                io.String.Output(display_name="report"),
+            ],
+        )
+
+    @classmethod
+    def execute(cls, original, edits, allowed, **kwargs):
+        frame, index, result = choose(original, edits, allowed, settings(kwargs))
+        return io.NodeOutput(frame, index, result.json())
+
+
 class Extension(ComfyExtension):
     async def get_node_list(self):
         return [
             Inspect,
+            Pick,
         ]
