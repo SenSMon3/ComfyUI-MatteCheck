@@ -1,6 +1,6 @@
 """ComfyUI V3 wrappers for the standalone inspection functions."""
 
-from comfy_api.latest import io
+from comfy_api.latest import ComfyExtension, io
 
 from .mattecheck import Policy, inspect_batch
 from .mattecheck.preview import overlay
@@ -76,3 +76,10 @@ class Inspect(io.ComfyNode):
         return io.NodeOutput(
             overlay(edits, result.spill), result.spill.float(), result.passed, result.json()
         )
+
+
+class Extension(ComfyExtension):
+    async def get_node_list(self):
+        return [
+            Inspect,
+        ]
