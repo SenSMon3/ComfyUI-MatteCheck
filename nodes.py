@@ -3,7 +3,7 @@
 from comfy_api.latest import ComfyExtension, io
 
 from .mattecheck import Policy, choose, inspect_batch
-from .mattecheck.preview import overlay
+from .mattecheck.preview import lock, overlay
 
 
 def sources():
@@ -99,9 +99,34 @@ class Pick(io.ComfyNode):
         return io.NodeOutput(frame, index, result.json())
 
 
+class Protect(io.ComfyNode):
+    @classmethod
+    def define_schema(cls):
+        return io.Schema(
+            node_id="MatteCheckProtect",
+            display_name="MatteCheck · Protect",
+            category="image/MatteCheck",
+            inputs=sources()
+            + [
+                io.Float.Input("cutoff", default=0.5, min=0.001, max=1.0, step=0.01),
+                io.Boolean.Input(
+                    "feather",
+                    default=False,
+                    tooltip="Blend by mask strength inside the allowed region.",
+                ),
+            ],
+            outputs=[io.Image.Output(display_name="protected")],
+        )
+
+    @classmethod
+    def execute(cls, original, edits, allowed, cutoff=0.5, feather=False):
+        return io.NodeOutput(lock(original, edits, allowed, cutoff=cutoff, feather=feather))
+
+
 class Extension(ComfyExtension):
     async def get_node_list(self):
         return [
             Inspect,
             Pick,
+            Protect,
         ]
