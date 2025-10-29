@@ -47,3 +47,11 @@ def test_outputs(registry):
     assert index == 1
     (fixed,) = registry["MatteCheckProtect"].execute(a, b[:1], m).result
     assert torch.equal(selected, fixed)
+
+
+def test_no_silent_resize(registry):
+    a = torch.zeros(1, 8, 8, 3)
+    with pytest.raises(ValueError, match="dimensions"):
+        registry["MatteCheckInspect"].execute(a, a, torch.ones(1, 64, 64))
+    with pytest.raises(ValueError, match="No edit passed"):
+        registry["MatteCheckPick"].execute(a, a, torch.ones(1, 8, 8))
