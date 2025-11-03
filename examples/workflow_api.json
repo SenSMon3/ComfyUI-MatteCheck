@@ -1,0 +1,96 @@
+{
+  "1": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "mattecheck/original.png"
+    }
+  },
+  "2": {
+    "class_type": "LoadImageMask",
+    "inputs": {
+      "image": "mattecheck/mask.png",
+      "channel": "red"
+    }
+  },
+  "3": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "mattecheck/spill.png"
+    }
+  },
+  "4": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "mattecheck/clean.png"
+    }
+  },
+  "5": {
+    "class_type": "ImageBatch",
+    "inputs": {
+      "image1": [
+        "3",
+        0
+      ],
+      "image2": [
+        "1",
+        0
+      ]
+    }
+  },
+  "6": {
+    "class_type": "ImageBatch",
+    "inputs": {
+      "image1": [
+        "5",
+        0
+      ],
+      "image2": [
+        "4",
+        0
+      ]
+    }
+  },
+  "7": {
+    "class_type": "MatteCheckInspect",
+    "inputs": {
+      "original": [
+        "1",
+        0
+      ],
+      "edits": [
+        "6",
+        0
+      ],
+      "allowed": [
+        "2",
+        0
+      ],
+      "metric": "rgb",
+      "threshold": 4,
+      "cutoff": 0.5,
+      "guard": 0,
+      "allowed_percent": 0,
+      "required_percent": 1,
+      "max_blob": -1
+    }
+  },
+  "8": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "7",
+        3
+      ]
+    }
+  },
+  "9": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "7",
+        0
+      ],
+      "filename_prefix": "mattecheck/overlay"
+    }
+  }
+}
