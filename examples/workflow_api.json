@@ -92,5 +92,77 @@
       ],
       "filename_prefix": "mattecheck/overlay"
     }
+  },
+  "10": {
+    "class_type": "MatteCheckPick",
+    "inputs": {
+      "original": [
+        "1",
+        0
+      ],
+      "edits": [
+        "6",
+        0
+      ],
+      "allowed": [
+        "2",
+        0
+      ],
+      "metric": "rgb",
+      "threshold": 4,
+      "cutoff": 0.5,
+      "guard": 0,
+      "allowed_percent": 0,
+      "required_percent": 1,
+      "max_blob": -1
+    }
+  },
+  "11": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "10",
+        0
+      ],
+      "filename_prefix": "mattecheck/winner"
+    }
+  },
+  "12": {
+    "class_type": "MatteCheckProtect",
+    "inputs": {
+      "original": [
+        "1",
+        0
+      ],
+      "edits": [
+        "3",
+        0
+      ],
+      "allowed": [
+        "2",
+        0
+      ],
+      "cutoff": 0.5,
+      "feather": false
+    }
+  },
+  "13": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "12",
+        0
+      ],
+      "filename_prefix": "mattecheck/locked"
+    }
+  },
+  "14": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "10",
+        1
+      ]
+    }
   }
 }
