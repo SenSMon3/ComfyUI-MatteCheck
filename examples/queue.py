@@ -8,7 +8,7 @@ from urllib.request import Request, urlopen
 
 
 def run(port, timeout):
-    url = f"http://127.0.0.1:{port}"
+    url = f"http://127.0.0.1:{port}/api"
     prompt = json.loads((Path(__file__).parent / "workflow_api.json").read_text("utf-8"))
     request = Request(
         url + "/prompt",
