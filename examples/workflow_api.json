@@ -24,27 +24,18 @@
       "image": "mattecheck/clean.png"
     }
   },
-  "5": {
-    "class_type": "ImageBatch",
+  "6": {
+    "class_type": "BatchImagesNode",
     "inputs": {
-      "image1": [
+      "images.image0": [
         "3",
         0
       ],
-      "image2": [
+      "images.image1": [
         "1",
         0
-      ]
-    }
-  },
-  "6": {
-    "class_type": "ImageBatch",
-    "inputs": {
-      "image1": [
-        "5",
-        0
       ],
-      "image2": [
+      "images.image2": [
         "4",
         0
       ]
