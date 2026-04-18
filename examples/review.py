@@ -1,5 +1,6 @@
 """Render the checked-in example, using only the Python standard library."""
 
+import argparse
 import json
 from base64 import b64encode
 from pathlib import Path
@@ -19,3 +20,14 @@ def sample():
     return json.dumps({"stats": report, "images": images}, separators=(",", ":")).replace(
         "<", r"\u003c"
     )
+
+
+def render():
+    return (ROOT / "scene.html").read_text("utf8").replace("%%SAMPLE%%", sample())
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path)
+    with parser.parse_args().output.open("x", encoding="utf8", newline="\n") as f:
+        f.write(render())

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MatteCheck · The gondola test</title>
+<style>
+:root{--accent:#5e46bc;--muted:#635f75;--ink:#242032;--edge:#d9d4e4}
+*{box-sizing:border-box}
+body{margin:0;background:#f7f6fb;font:15px/1.5 system-ui,sans-serif;color:var(--ink)}
+main{margin:auto;max-width:1240px;padding:30px 36px}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--edge);padding-bottom:16px}
+.brand{font-weight:700;font-size:19px;letter-spacing:-.6px;display:flex;align-items:center;gap:10px}
+.meta,dt,small{font:13px/1.4 ui-monospace,Consolas,monospace;color:var(--muted)}
+h1{font-size:clamp(26px,3vw,35px);font-weight:650;letter-spacing:-1.2px;line-height:1.2;margin:0 0 5px}
+p{color:var(--muted);margin:0}
+.row{margin:22px 0}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 264px;gap:24px;align-items:start}
+aside{border:1px solid var(--edge);background:white;border-radius:14px;padding:18px 20px}
+#frame{aspect-ratio:5/3;position:relative;isolation:isolate;overflow:hidden;border-radius:13px;background:#201b42}
+img{position:absolute;width:100%;height:100%;inset:0}
+#label{padding:4px 9px;background:#191933ce;color:#fff;border-radius:5px;font-size:12px;position:absolute;right:12px;top:12px}
+dl{margin:14px 0 0;border-top:1px solid var(--edge);padding-top:5px}
+dl div{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid #ede9f3}
+dd{font-variant-numeric:tabular-nums;margin:0;font-size:15px;font-weight:620}
+#status{font-size:20px;font-weight:620;letter-spacing:-.6px;color:#a33b21}
+#status.pass{color:#066846}
+#reason{font-size:14px;margin-top:4px;line-height:1.45}
+button{font:inherit;font-size:14px;background:none;border:0;padding:9px 13px;cursor:pointer;color:var(--ink);border-radius:7px}
+button:focus-visible{outline:3px solid #ab95ea}
+nav{display:flex;align-items:center;padding:4px;gap:2px;background:#e9e5f3;border-radius:10px}
+button[aria-pressed=true]{color:white;background:var(--accent)}
+h2{font-size:14px;margin:17px 0 7px}
+</style>
+<main>
+<header><strong class="brand"><svg viewBox="0 0 28 28" width="29" height="29" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="7" fill="#6146bc"/><circle cx="11" cy="13" r="7" fill="#d8c6ff"/><circle cx="17" cy="15" r="7" fill="#ffb780"/><path d="M13 9Q21 12 16 19Q8 17 13 9" fill="white"/></svg>MatteCheck</strong><span class="meta">960 × 576 · RGB</span></header>
+<div class="row">
+<div><h1>The gondola test</h1><p>Change the sun. Leave the rest of the scene alone.</p></div>
+</div>
+<div class="workspace">
+<div>
+<div id="frame">
+<img id="before" alt="A gondola at sunset">
+<img id="after" alt="Candidate edit">
+<span id="label">Candidate</span>
+</div>
+</div>
+<aside aria-live="polite">
+<div id="status"></div><p id="reason"></p>
+<dl>
+<div><dt>Outside</dt><dd id="outside"></dd></div>
+<div><dt>Leak rate</dt><dd id="rate"></dd></div>
+<div><dt>Edited inside</dt><dd id="inside"></dd></div>
+<div><dt>Regions</dt><dd id="count"></dd></div>
+</dl>
+<h2>Limits</h2><p id="limits"></p>
+</aside>
+</div>
+</main>
+<script id="data" type="application/json">%%SAMPLE%%</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const {images,stats}=JSON.parse($("data").textContent);
+const fmt=x=>x.toLocaleString("en-US");
+let current=0;
+$("before").src=images.original;
+const p=stats.policy;
+$("limits").textContent=p.threshold+" RGB levels · "+p.allowed_percent+"% outside · at least "+p.required_percent+"% edited";
+function select(i){
+ current=i;const item=stats.items[i];
+ $("after").src=images[["spill","original","clean"][i]];
+ $("status").textContent=item.pass?"Pass":"Rejected";
+ $("status").className=item.pass?"pass":"";
+ $("reason").textContent=["The star and the gondola changed outside the mask.","No pixels changed inside the mask.","Only the permitted area changed."][i];
+ $("outside").textContent=fmt(item.leaked)+" px";
+ $("rate").textContent=item.leak_percent.toFixed(3)+"%";
+ $("inside").textContent=item.edit_percent.toFixed(2)+"%";
+ $("count").textContent=item.component_count;
+}
+select(0);
+</script>
+</html>
