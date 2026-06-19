@@ -31,6 +31,10 @@ button:focus-visible{outline:3px solid #ab95ea}
 nav{display:flex;align-items:center;padding:4px;gap:2px;background:#e9e5f3;border-radius:10px}
 button[aria-pressed=true]{color:white;background:var(--accent)}
 h2{font-size:14px;margin:17px 0 7px}
+#marker{position:absolute;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 10px #0005;pointer-events:none}
+#marker:after{content:"↔";position:absolute;left:1px;top:50%;transform:translate(-50%,-50%);width:34px;height:34px;display:grid;place-items:center;font-size:22px;background:white;border-radius:50%;box-shadow:0 3px 12px #0002}
+#slider{display:flex;gap:14px;align-items:center;padding:12px 0;color:var(--muted);font-size:14px}
+input[type=range]{flex:1;min-width:0;accent-color:var(--accent);height:24px}
 </style>
 <main>
 <header><strong class="brand"><svg viewBox="0 0 28 28" width="29" height="29" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="7" fill="#6146bc"/><circle cx="11" cy="13" r="7" fill="#d8c6ff"/><circle cx="17" cy="15" r="7" fill="#ffb780"/><path d="M13 9Q21 12 16 19Q8 17 13 9" fill="white"/></svg>MatteCheck</strong><span class="meta">960 × 576 · RGB</span></header>
@@ -43,8 +47,10 @@ h2{font-size:14px;margin:17px 0 7px}
 <div id="frame">
 <img id="before" alt="A gondola at sunset">
 <img id="after" alt="Candidate edit">
+<div id="marker"></div>
 <span id="label">Candidate</span>
 </div>
+<div id="slider">Original<input id="split" aria-label="Original image width" type="range" min="0" max="100" value="26">Candidate</div>
 </div>
 <aside aria-live="polite">
 <div id="status"></div><p id="reason"></p>
@@ -68,6 +74,12 @@ let current=0;
 $("before").src=images.original;
 const p=stats.policy;
 $("limits").textContent=p.threshold+" RGB levels · "+p.allowed_percent+"% outside · at least "+p.required_percent+"% edited";
+function wipe(){
+ const n=Number($("split").value);
+ $("after").style.clipPath="inset(0 0 0 "+n+"%)";
+ $("marker").style.left=n+"%";$("marker").hidden=!n||n===100;
+}
+$("split").oninput=wipe;
 function select(i){
  current=i;const item=stats.items[i];
  $("after").src=images[["spill","original","clean"][i]];
@@ -79,6 +91,7 @@ function select(i){
  $("inside").textContent=item.edit_percent.toFixed(2)+"%";
  $("count").textContent=item.component_count;
  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-pressed",Number(b.dataset.i)===i));
+ wipe();
 }
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>select(Number(b.dataset.i)));
 select(0);
