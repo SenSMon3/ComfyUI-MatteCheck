@@ -35,6 +35,13 @@ h2{font-size:14px;margin:17px 0 7px}
 #marker:after{content:"↔";position:absolute;left:1px;top:50%;transform:translate(-50%,-50%);width:34px;height:34px;display:grid;place-items:center;font-size:22px;background:white;border-radius:50%;box-shadow:0 3px 12px #0002}
 #slider{display:flex;gap:14px;align-items:center;padding:12px 0;color:var(--muted);font-size:14px}
 input[type=range]{flex:1;min-width:0;accent-color:var(--accent);height:24px}
+#boxes{position:absolute;inset:0}
+.box{position:absolute;border:2px solid #fffcad;border-radius:4px;box-shadow:0 0 0 1px #21212b55}
+#list{padding:0;list-style:none;margin:0}
+#list button{padding:6px 9px;color:#594591;font-size:13px;text-align:left;width:100%;font-variant-numeric:tabular-nums}
+#list button:hover,#list button[aria-pressed=true]{background:#ece6fc}
+label{cursor:pointer;display:flex;align-items:center;gap:7px;font-size:14px;margin:12px 0 0}
+input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;margin:0}
 </style>
 <main>
 <header><strong class="brand"><svg viewBox="0 0 28 28" width="29" height="29" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="7" fill="#6146bc"/><circle cx="11" cy="13" r="7" fill="#d8c6ff"/><circle cx="17" cy="15" r="7" fill="#ffb780"/><path d="M13 9Q21 12 16 19Q8 17 13 9" fill="white"/></svg>MatteCheck</strong><span class="meta">960 × 576 · RGB</span></header>
@@ -47,10 +54,13 @@ input[type=range]{flex:1;min-width:0;accent-color:var(--accent);height:24px}
 <div id="frame">
 <img id="before" alt="A gondola at sunset">
 <img id="after" alt="Candidate edit">
+<div id="boxes"></div>
 <div id="marker"></div>
 <span id="label">Candidate</span>
 </div>
 <div id="slider">Original<input id="split" aria-label="Original image width" type="range" min="0" max="100" value="26">Candidate</div>
+<label><input id="show" type="checkbox" checked> Mark leaks</label>
+<label><input id="permission" type="checkbox"> Show allowed area</label>
 </div>
 <aside aria-live="polite">
 <div id="status"></div><p id="reason"></p>
@@ -60,6 +70,7 @@ input[type=range]{flex:1;min-width:0;accent-color:var(--accent);height:24px}
 <div><dt>Edited inside</dt><dd id="inside"></dd></div>
 <div><dt>Regions</dt><dd id="count"></dd></div>
 </dl>
+<div id="where"><h2>Changed regions</h2><ul id="list"></ul></div>
 <h2>Limits</h2><p id="limits"></p>
 </aside>
 </div>
@@ -80,6 +91,43 @@ function wipe(){
  $("marker").style.left=n+"%";$("marker").hidden=!n||n===100;
 }
 $("split").oninput=wipe;
+function boxes(item){
+ const list=$("list"),layer=$("boxes");
+ list.replaceChildren();layer.replaceChildren();
+ $("where").hidden=!item.regions.length;
+ for(const [i,region] of item.regions.entries()){
+   const b=region.box;
+   const rect=document.createElement("div");
+   const scale=(value,n)=>100*value/n+"%";
+   rect.className="box";
+   Object.assign(rect.style,{left:scale(b.left-5,stats.width),top:scale(b.top-5,stats.height),
+     width:scale(b.right-b.left+10,stats.width),height:scale(b.bottom-b.top+10,stats.height)});
+   layer.append(rect);
+   const li=document.createElement("li"),button=document.createElement("button");
+   button.textContent=fmt(region.pixels)+" px at ("+b.left+", "+b.top+")";
+   button.setAttribute("aria-pressed",false);
+   button.onclick=()=>{
+      const active=button.getAttribute("aria-pressed")==="true";
+      $("show").checked=true;$("permission").checked=false;
+      $("split").value=0;wipe();views();
+      list.querySelectorAll("button").forEach((other,k)=>other.setAttribute("aria-pressed",!active&&k===i));
+      Array.from(layer.children).forEach((other,k)=>other.hidden=!active&&k!==i);
+   };
+   li.append(button);list.append(li);
+ }
+}
+function views(){
+ const mask=$("permission").checked;
+ $("boxes").hidden=!$("show").checked||mask;
+ $("before").src=mask?images.mask:images.original;
+ $("after").hidden=mask;
+ $("marker").hidden=mask;
+ $("split").disabled=mask;
+ $("label").textContent=mask?"White = editable":"Candidate "+current;
+ if(!mask)wipe()
+}
+$("permission").onchange=views;
+$("show").onchange=()=>{boxes(stats.items[current]);views()};
 function select(i){
  current=i;const item=stats.items[i];
  $("after").src=images[["spill","original","clean"][i]];
@@ -92,6 +140,7 @@ function select(i){
  $("count").textContent=item.component_count;
  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-pressed",Number(b.dataset.i)===i));
  wipe();
+ $("permission").checked=false;boxes(item);views();
 }
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>select(Number(b.dataset.i)));
 select(0);
