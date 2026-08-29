@@ -42,6 +42,24 @@ input[type=range]{flex:1;min-width:0;accent-color:var(--accent);height:24px}
 #list button:hover,#list button[aria-pressed=true]{background:#ece6fc}
 label{cursor:pointer;display:flex;align-items:center;gap:7px;font-size:14px;margin:12px 0 0}
 input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;margin:0}
+@media(max-width:900px){
+  .workspace{grid-template-columns:minmax(0,1fr)}
+  main{padding:20px}
+  dl{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}
+}
+@media(max-width:530px){
+  main{padding:16px 12px}
+  .meta{font-size:11px}
+  header{padding-bottom:12px}
+  .row{margin:18px 0 13px}
+  .workspace{gap:11px}
+  nav{width:100%;gap:0}
+  nav button{flex:1;padding:10px 4px;font-size:13px;min-height:44px}
+  aside{padding:13px}
+  dl{display:block}
+  #slider{padding:8px 0}
+  #list button{min-height:42px}
+}
 </style>
 <main>
 <header><strong class="brand"><svg viewBox="0 0 28 28" width="29" height="29" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="7" fill="#6146bc"/><circle cx="11" cy="13" r="7" fill="#d8c6ff"/><circle cx="17" cy="15" r="7" fill="#ffb780"/><path d="M13 9Q21 12 16 19Q8 17 13 9" fill="white"/></svg>MatteCheck</strong><span class="meta">960 × 576 · RGB</span></header>
@@ -143,6 +161,11 @@ function select(i){
  $("permission").checked=false;boxes(item);views();
 }
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>select(Number(b.dataset.i)));
+document.addEventListener("keydown",event=>{
+ if(!event.target.matches("nav button"))return;
+ const step={ArrowLeft:-1,ArrowRight:1}[event.key];
+ if(step){event.preventDefault();select((current+step+3)%3);document.querySelectorAll("nav button")[current].focus()}
+});
 select(0);
 </script>
 </html>
