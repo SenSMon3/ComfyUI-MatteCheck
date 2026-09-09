@@ -60,6 +60,8 @@ input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;margin:0}
   #slider{padding:8px 0}
   #list button{min-height:42px}
 }
+#frame{cursor:ew-resize;touch-action:pan-y}
+#frame img{pointer-events:none}
 </style>
 <main>
 <header><strong class="brand"><svg viewBox="0 0 28 28" width="29" height="29" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="7" fill="#6146bc"/><circle cx="11" cy="13" r="7" fill="#d8c6ff"/><circle cx="17" cy="15" r="7" fill="#ffb780"/><path d="M13 9Q21 12 16 19Q8 17 13 9" fill="white"/></svg>MatteCheck</strong><span class="meta">960 × 576 · RGB</span></header>
@@ -166,6 +168,20 @@ document.addEventListener("keydown",event=>{
  const step={ArrowLeft:-1,ArrowRight:1}[event.key];
  if(step){event.preventDefault();select((current+step+3)%3);document.querySelectorAll("nav button")[current].focus()}
 });
+function move(event){
+ if ($("split").disabled) return;
+ const r=$("frame").getBoundingClientRect();
+ $("split").value=100*(event.clientX-r.left)/r.width;
+ wipe();
+}
+$("frame").onpointerdown=e=>{
+ if(e.button!==0||$("split").disabled)return;
+ $("frame").setPointerCapture(e.pointerId);
+ move(e);
+};
+$("frame").onpointermove=e=>{
+ if($("frame").hasPointerCapture(e.pointerId))move(e);
+};
 select(0);
 </script>
 </html>
