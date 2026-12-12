@@ -46,3 +46,25 @@ python -m mattecheck examples/original.png examples/mask.png examples/spill.png 
 ~~~
 
 The printed JSON describes all candidates. With `--pick`, success means at least one passed and `index.txt` contains the selected index. Without it, every candidate must pass. Exit 1 means rejection and 2 means an input error. A mask leak says nothing about whether an edit looks good.
+
+## Reproduce the gondola test
+
+Copy the four PNGs from [examples](examples) to `ComfyUI/input/mattecheck/`. Start ComfyUI, then run this from the project folder.
+
+~~~sh
+python examples/queue.py --port 8188
+~~~
+
+The script sends [an API prompt](examples/workflow_api.json) to localhost. It saves overlays, the winner and the repaired candidate under `output/mattecheck` and checks the reported counts. It requires no model. The fixture is drawn with Canvas. Use the shipped PNGs to reproduce the exact pixel counts across browsers.
+
+Tested with [ComfyUI v0.50.0](https://github.com/Comfy-Org/ComfyUI/releases/tag/v0.50.0) and PyTorch 2.10 on CPU.
+
+| Index | Candidate | Changed inside | Leaked outside | Decision |
+| ---: | --- | ---: | ---: | --- |
+| 0 | Extra star and repainted gondola | 22,012 | 4,610 | Reject |
+| 1 | Original | 0 | 0 | Reject |
+| 2 | Planet only | 22,012 | 0 | Pass |
+
+The two panels account for 3,047 and 925 pixels. The star adds 638. In the CPU run both the selected PNG and the protected repair matched the clean plate pixel for pixel after decoding. See the [report](examples/report.json).
+
+Run `python -m pytest -q` with pytest installed. The V3 adapter tests run when `comfy_api.latest` is importable. The standalone inspector has no server dependency.
