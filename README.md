@@ -1,17 +1,26 @@
 # MatteCheck
 
-Find changes outside an inpainting mask.
+MatteCheck compares an inpainted image with its original and marks changed pixels outside the mask. Use it as a ComfyUI node or run the file comparison from Python.
 
 [![The planet is allowed. The star and the two gondola panels are flagged.](docs/review.png)](https://sensmon3.github.io/ComfyUI-MatteCheck/)
 
 [Try the comparison](https://sensmon3.github.io/ComfyUI-MatteCheck/) or save the [offline version](docs/index.html).
 
-The [test scene](examples/plates.html) uses a shared sky, a gondola and one permitted edit.
-Only the sun can change. The clean candidate adds a ringed planet. The other one also changes the gondola and adds a star.
+## Check a batch from the command line
 
-## In ComfyUI
+Use a Python environment with PyTorch, NumPy and Pillow installed. Run from the repository root and choose a fresh output folder.
 
-Clone this repository into your ComfyUI custom node directory. Install the requirements with the same Python interpreter that runs ComfyUI. Restart the server and look under **image / MatteCheck**.
+~~~sh
+python -m mattecheck examples/original.png examples/mask.png examples/spill.png examples/original.png examples/clean.png --pick --output check.local
+~~~
+
+The command selects the third image, `clean.png`. Its zero-based index is `2` in `check.local/index.txt`. The [test scene](examples/plates.html) allows an edit inside the sun. The first candidate also changes 4,610 pixels outside the mask. The second leaves the whole image untouched.
+
+The printed JSON describes all candidates. With `--pick`, success means at least one passed and `index.txt` contains the selected index. Without it, every candidate must pass. Exit 1 means rejection and 2 means an input error. The check measures where pixels changed. Review the selected image for visual quality.
+
+## Install the ComfyUI nodes
+
+Run the following commands from `ComfyUI/custom_nodes`. Install the requirements with the same Python interpreter that runs ComfyUI. Restart the server and look under **image / MatteCheck**.
 
 ~~~sh
 git clone https://github.com/SenSMon3/ComfyUI-MatteCheck.git
@@ -29,7 +38,7 @@ Connect the original image, a batch of candidates and a mask. White permits edit
 
 Pick requires one shared original and one shared mask. It raises an error if every candidate fails. Inspect and Protect accept a single reference or one per candidate. All sizes must match. Use floating-point RGB in the range 0 to 1.
 
-## What gets counted
+## Mask and threshold settings
 
 The default threshold is four 8-bit levels in the worst RGB channel. A change must exceed it to count. The optional [Oklab](https://bottosson.github.io/posts/oklab/) setting uses Euclidean distance times 100, assuming sRGB input. The same number means different things in those two modes.
 
@@ -37,17 +46,7 @@ A mask value of 0.5 or more allows an edit by default. Set a guard width to igno
 
 The inspector processes one candidate at a time in stripes with overlapping mask context. It keeps a Boolean spill map per candidate. Region grouping runs on the CPU. Boxes use exclusive right and bottom coordinates. Regions use eight neighbors. The report lists the largest eight. Above 50,000 scanline runs, region counts become null and a configured region limit fails closed. Pixel counts remain available.
 
-## Check files without starting a server
-
-Install PyTorch, NumPy and Pillow. Run the command from the repository root with a fresh output folder.
-
-~~~sh
-python -m mattecheck examples/original.png examples/mask.png examples/spill.png examples/original.png examples/clean.png --pick --output check.local
-~~~
-
-The printed JSON describes all candidates. With `--pick`, success means at least one passed and `index.txt` contains the selected index. Without it, every candidate must pass. Exit 1 means rejection and 2 means an input error. A mask leak says nothing about whether an edit looks good.
-
-## Reproduce the gondola test
+## Run the sample workflow in ComfyUI
 
 Copy the four PNGs from [examples](examples) to `ComfyUI/input/mattecheck/`. Start ComfyUI, then run this from the project folder.
 
