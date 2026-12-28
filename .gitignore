@@ -5,3 +5,23 @@ __pycache__/
 .venv/
 *.local/
 *.local.*
+
+# Local projects, client replies and build output
+Workspace/
+Proofroom-data/
+.proofroom.lock
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
+review-*.html
+review-*.json
+reply-*.json
+receipt-*.json
+Proofroom-*.zip
+node_modules/
+dist/
+build/
+*.spec
+.env
+.env.*

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="/static/mark.svg" />
+    <link rel="stylesheet" href="/static/style.css" />
+    <title>Proofroom · 交片室</title>
+    <script defer src="/static/app.js"></script>
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand"><img width="30" height="30" src="/static/mark.svg" alt="" />Proofroom</div>
+      <button class="minor mobile" id="drawer"></button>
+      <span class="headname" id="place"></span>
+      <div class="right"><span id="local"></span><button id="lang" class="lang"></button></div>
+    </header>
+    <div class="shell">
+      <nav id="rail"></nav>
+      <main id="desk" aria-live="off"></main>
+    </div>
+    <dialog id="modal"></dialog>
+    <div id="toast" role="status" hidden></div>
+    <input type="file" accept=".json,application/json" id="returnFile" hidden />
+    <input type="file" accept=".jpg,.png,.webp,.jpeg" id="revisionFile" hidden />
+  </body>
+</html>
